@@ -13,7 +13,7 @@ const ST_TR = [
 const CAM_TR = [[v3(0, -0.8, 0), 24, HALF - 0.25, 0.55], [v3(0, -0.6, 0), 15, HALF - 0.1, 0.4], [v3(-5.5, -0.6, 0), 17, HALF - 0.2, 0.5], [v3(0, -0.8, 0), 23, HALF - 0.15, 0.4], [v3(0, -1.2, 0), 26, HALF - 0.4, 0.95]];
 const MODE_TR = ["real", "real", "real", "pol", "age"];
 TRAV.ridge.st = ST_TR; TRAV.ridge.cam = CAM_TR;
-const scaleNote = `<p style="font-size:12.5px">가로 1칸은 약 100 km이다. 지표의 높낮이는 알아보기 쉽게 수십 배 과장했다. 색과 모양은 실제 단면을 단순화한 모형이다.</p>`;
+const scaleNote = () => `<p style="font-size:12.5px">가로 1칸은 약 100 km이다. 지표의 높낮이는 알아보기 쉽게 수십 배 과장했다. 색과 모양은 실제 단면을 단순화한 모형이다. 맨틀은 액체가 아니라 <b>아주 천천히 흐르는 고체 암석</b>이며, 밝게 그린 곳일수록 뜨겁다.</p>`;
 const TABS = {
   globe: { name: "① 지구의 판", unit: "s", dur: 41, loop: true, noGlow: true, build: buildGlobe, update: updGlobe, stages: ST_GLOBE, cam: [V.Zero(), 17.5, 0.9, 1.25],
     onStage: (i) => { Object.assign(GL.show, GL_STAGE[i]); glPaint(); glSync(); },
@@ -31,7 +31,7 @@ const TABS = {
     graph: () => VAR.div === "ridge" && ridgeGraph(),
     panel: () => `<section class="card"><h2>발산형 경계 — 판이 멀어지는 곳</h2>${varCard("div", [["ridge", "해령 (바다 밑)"], ["rift", "열곡대 (대륙)"]])}
       ${VAR.div === "ridge" ? `<p>두 해양판이 해령에서 <b>양쪽으로 벌어지고</b>, 그 틈에서 <b>새 해양 지각</b>이 만들어진다. 앞면은 땅속을 자른 단면이다.</p>${modeCard()}` : `<p>대륙이 갈라져 바다가 되기까지 수천만 년의 과정을 차례로 보여 준다. 동아프리카 열곡대 → 홍해 → 대서양은 같은 과정의 서로 다른 단계이다.</p>`}
-      ${lg([[COL.oc, "해양 지각"], [COL.cc, "대륙 지각"], [COL.lm, "암석권의 맨틀"], [COL.as1, "연약권"], [COL.mag, "마그마"]])}${scaleNote}</section>
+      ${matLg()}${scaleNote()}</section>
       ${VAR.div === "ridge" ? rateCard("ridge", 2, 16, 0.5, [["대서양 중앙 해령 2.5", 2.5], ["동태평양 해령 15", 15]], "벌어지는 빠르기") : rateCard(null)}
       ${VAR.div === "ridge" ? `<section class="card"><h3>해령에서 멀어질수록 깊어진다</h3><canvas id="graph" class="gr" width="560" height="330"></canvas><p style="font-size:12.5px">해양저는 식으면서 가라앉는다. 수심 ≈ 2.6 + 0.37·√(나이) km. 빠르게 벌어지는 해령일수록 같은 거리에서 더 젊고 얕아 해령이 넓고 완만하다.</p></section>` : ""}
       ${stagesCard()}
@@ -45,7 +45,7 @@ const TABS = {
     graph: () => VAR.conv !== "cc" && benioffGraph(),
     panel: () => `<section class="card"><h2>수렴형 경계 — 판이 가까워지는 곳</h2>${varCard("conv", [["oc", "해양판–대륙판"], ["oo", "해양판–해양판"], ["cc", "대륙판–대륙판"]])}
       <p>${VAR.conv === "oc" ? "<b>밀도가 큰 해양판</b>이 대륙판 아래로 섭입한다. 해구, 화산호, 습곡 산맥이 생긴다. (예: 페루–칠레 해구와 안데스산맥, 일본 해구)" : VAR.conv === "oo" ? "두 해양판 가운데 <b>더 오래되고 무거운 판</b>이 섭입한다. 깊은 해구와 호상 열도가 생긴다. (예: 마리아나 해구와 마리아나 제도)" : "두 대륙판이 만나면 어느 쪽도 가라앉지 못하고 <b>충돌</b>한다. 거대한 습곡 산맥이 생긴다. (예: 히말라야산맥, 알프스산맥)"}</p>
-      ${lg([[COL.oc, "해양 지각"], [COL.cc, "대륙 지각"], [COL.lm, "암석권의 맨틀"], [COL.as1, "연약권"], [COL.mag, "마그마"], ["#7fd4ff", "빠져나온 물"]])}${EQLG}${scaleNote}</section>
+      ${matLg([["#7fd4ff", "빠져나온 물"]])}${EQLG}${scaleNote()}</section>
       ${VAR.conv === "cc" ? rateCard(null) : rateCard(VAR.conv, 2, 12, 0.5, VAR.conv === "oc" ? [["나스카판–남아메리카판 7", 7], ["태평양판–일본 9", 9]] : [["태평양판–필리핀해판 6", 6], ["통가 해구 약 16(가장 빠름)", 12]], "가까워지는 빠르기")}
       ${VAR.conv !== "cc" ? `<section class="card"><h3>진원의 깊이 분포 (베니오프대)</h3><canvas id="graph" class="gr" width="560" height="350"></canvas><p style="font-size:12.5px">단면의 지진을 거리–깊이 그래프로 그렸다. 해구에서 멀어질수록 진원이 깊어진다. 이 기울어진 띠가 섭입하는 판의 자리이다.</p></section>` : ""}
       ${stagesCard()}

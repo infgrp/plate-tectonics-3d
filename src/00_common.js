@@ -38,20 +38,21 @@ function infoAt(mesh, fn) { mesh.isPickable = true; mesh.metadata = { get info()
 
 // ───────── 캔버스 그리기 도구 ─────────
 function gArrow(g, x1, y1, x2, y2, col, w = 5, head = 16) {
-  const a = Math.atan2(y2 - y1, x2 - x1); g.strokeStyle = g.fillStyle = col; g.lineWidth = w; g.lineCap = "round";
+  g.shadowBlur = 0; const a = Math.atan2(y2 - y1, x2 - x1); g.strokeStyle = g.fillStyle = col; g.lineWidth = w; g.lineCap = "round";
   g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - Math.cos(a) * head * 0.7, y2 - Math.sin(a) * head * 0.7); g.stroke();
   g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - Math.cos(a - 0.45) * head, y2 - Math.sin(a - 0.45) * head); g.lineTo(x2 - Math.cos(a + 0.45) * head, y2 - Math.sin(a + 0.45) * head); g.closePath(); g.fill();
 }
 function gPath(g, pts) { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); }
-function gDot(g, x, y, r, col, a = 1) { g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); g.globalAlpha = 1; }
-function gText(g, s, x, y, col = "#fff", px = 24, al = "center") { g.font = `700 ${px}px 'Noto Sans KR', sans-serif`; g.textAlign = al; g.lineWidth = 5; g.strokeStyle = "rgba(6,12,24,.75)"; g.strokeText(s, x, y); g.fillStyle = col; g.fillText(s, x, y); }
+function gDot(g, x, y, r, col, a = 1) { g.shadowBlur = REAL() && HOTC.has(col) ? 16 : 0; g.shadowColor = "#ff7a1a"; g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill(); g.globalAlpha = 1; g.shadowBlur = 0; }
+const HOTC = new Set(["#ffb347", "#ff8a3a", "#fff0b0"]);
+function gText(g, s, x, y, col = "#fff", px = 24, al = "center") { g.shadowBlur = 0; g.font = `700 ${px}px 'Noto Sans KR', sans-serif`; g.textAlign = al; g.lineWidth = 5; g.strokeStyle = "rgba(6,12,24,.75)"; g.strokeText(s, x, y); g.fillStyle = col; g.fillText(s, x, y); }
 // 길(점 목록)을 따라 흐르는 화살촉. ph 0~1
 function polyAt(P, u) {
   let L = 0; const seg = []; for (let i = 1; i < P.length; i++) { const d = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); seg.push(d); L += d; }
   let s = clamp(u) * L; for (let i = 0; i < seg.length; i++) { if (s <= seg[i] || i === seg.length - 1) { const k = seg[i] ? s / seg[i] : 0; return [lerp(P[i][0], P[i + 1][0], k), lerp(P[i][1], P[i + 1][1], k), Math.atan2(P[i + 1][1] - P[i][1], P[i + 1][0] - P[i][0])]; } s -= seg[i]; }
 }
 function gFlow(g, P, ph, n, col, size = 13) {   // P: 화면 좌표 점 목록
-  g.strokeStyle = col; g.globalAlpha = 0.35; g.lineWidth = 3; gPath(g, P); g.stroke(); g.globalAlpha = 1; g.fillStyle = col;
+  g.shadowBlur = 0; g.strokeStyle = col; g.globalAlpha = 0.35; g.lineWidth = 3; gPath(g, P); g.stroke(); g.globalAlpha = 1; g.fillStyle = col;
   for (let i = 0; i < n; i++) { const u = (ph + i / n) % 1, [x, y, a] = polyAt(P, u), f = Math.min(1, u * 8, (1 - u) * 8); g.globalAlpha = f;
     g.beginPath(); g.moveTo(x + Math.cos(a) * size, y + Math.sin(a) * size); g.lineTo(x + Math.cos(a + 2.5) * size, y + Math.sin(a + 2.5) * size); g.lineTo(x + Math.cos(a - 2.5) * size, y + Math.sin(a - 2.5) * size); g.closePath(); g.fill(); }
   g.globalAlpha = 1;
@@ -73,6 +74,7 @@ function makeBlock(o) {
   const top = new B.Mesh("top", scene), vd = new B.VertexData(); vd.positions = pos; vd.indices = idx; vd.normals = nor; vd.colors = col; vd.uvs = uv; vd.applyToMesh(top, true);
   const tm = new B.StandardMaterial("topM", scene); tm.specularColor = new C3(0.08, 0.08, 0.08); tm.backFaceCulling = false; tm.emissiveColor = new C3(0.1, 0.1, 0.1); top.material = tm;
   let tdt = null; if (o.topTex) { tdt = new B.DynamicTexture("topT", { width: 1024, height: 512 }, scene, true); tm.diffuseTexture = tdt; }
+  const real = REAL(), rm = real ? terrMat(o.sea !== false) : null, useReal = () => real && (!o.realOk || o.realOk()); let wasReal = null;
   infoAt(top, (p) => (o.topInfo ? o.topInfo(p.x, p.z) : INFO.top));
   const TW = 1536, TH = Math.round((TW * (yt - yb)) / BW), S = TW / BW, X = (x) => (x + BW / 2) * S, Y = (y) => (yt - y) * S;
   function secMat(dt) { const m = new B.StandardMaterial("secM", scene); dt.hasAlpha = true; m.diffuseTexture = dt; m.useAlphaFromDiffuseTexture = true; m.emissiveColor = C3.White(); m.disableLighting = true; m.backFaceCulling = false; return m; }
@@ -84,24 +86,32 @@ function makeBlock(o) {
     const dt = new B.DynamicTexture("sideT", { width: 32, height: TH }, scene, true); p.material = secMat(dt); p.isPickable = false; return { dt, g: dt.getContext(), sgn }; }
   const sides = [side(-1), side(1)];
   let sea = null;
-  if (o.sea !== false) { sea = B.MeshBuilder.CreateGround("sea", { width: BW - 0.02, height: BD - 0.02 }, scene); sea.position.y = -0.01; const m = new B.StandardMaterial("seaM", scene); m.diffuseColor = new C3(0.16, 0.42, 0.68); m.emissiveColor = new C3(0.04, 0.12, 0.2); m.specularColor = new C3(0.6, 0.6, 0.6); m.specularPower = 90; m.alpha = 0.5; m.backFaceCulling = false; sea.material = m; sea.isPickable = false; }
+  if (o.sea !== false) { sea = B.MeshBuilder.CreateGround("sea", { width: BW - 0.02, height: BD - 0.02 }, scene); sea.position.y = -0.01; const m = new B.StandardMaterial("seaM", scene); m.diffuseColor = new C3(0.16, 0.42, 0.68); m.emissiveColor = new C3(0.04, 0.12, 0.2); m.specularColor = new C3(0.6, 0.6, 0.6); m.specularPower = 90; m.alpha = 0.5; m.backFaceCulling = false; sea.material = real ? seaMat() : m; sea.isPickable = false; }
+  const mant = []; if (real && o.flow) for (const z of [-BD / 2 + 0.03, BD / 2 - 0.03]) { const mt = o.mtop ?? -2, p = B.MeshBuilder.CreatePlane("mantle", { width: BW, height: mt - yb }, scene); p.position.set(0, (mt + yb) / 2, z); p.material = mantleMat(); p.isPickable = false; mant.push({ p, z }); }
   const tmp = [];
   function upd() {
+    const ur = useReal(); if (ur !== wasReal) { top.material = ur ? rm : tm; if (!ur && o.topTex) col.fill(1); wasReal = ur; top.updateVerticesData(B.VertexBuffer.ColorKind, col); }
     let k = 0;
     for (let j = 0; j <= nz; j++) { const z = -BD / 2 + (BD * j) / nz; for (let i = 0; i <= nx; i++, k++) { const x = -BW / 2 + (BW * i) / nx, h = o.h(x, z); pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z;
-      if (!o.topTex) { const c = o.col(x, z, h); col[k * 4] = c[0]; col[k * 4 + 1] = c[1]; col[k * 4 + 2] = c[2]; } } }
-    top.updateVerticesData(B.VertexBuffer.PositionKind, pos); if (!o.topTex) top.updateVerticesData(B.VertexBuffer.ColorKind, col);
+      if (ur) { const c = o.mat ? o.mat(x, z, h) : MAT0; col[k * 4] = c[0]; col[k * 4 + 1] = c[1]; col[k * 4 + 2] = c[2]; } else if (!o.topTex) { const c = o.col(x, z, h); col[k * 4] = c[0]; col[k * 4 + 1] = c[1]; col[k * 4 + 2] = c[2]; } } }
+    top.updateVerticesData(B.VertexBuffer.PositionKind, pos); if (ur || !o.topTex) top.updateVerticesData(B.VertexBuffer.ColorKind, col);
     B.VertexData.ComputeNormals(pos, idx, nor); top.updateVerticesData(B.VertexBuffer.NormalKind, nor);
-    if (tdt) { const g = tdt.getContext(); o.topTex(g, 1024, 512); tdt.update(); }
-    for (const s of [front, back]) { if (!s) continue; s.g.clearRect(0, 0, TW, TH); o.draw(s.g, X, Y, s.z, S); s.dt.update(); }
-    for (const s of sides) { const src = (s.sgn > 0 && back ? back : front).g.canvas; s.g.clearRect(0, 0, 32, TH); s.g.drawImage(src, s.sgn < 0 ? 2 : TW - 4, 0, 2, TH, 0, 0, 32, TH); s.dt.update(); }
+    if (tdt && !ur) { const g = tdt.getContext(); o.topTex(g, 1024, 512); tdt.update(); }
+    if (real && sea) { sea.material.setFloat("t", CLK); sea.material.setVector3("cam", camera.position); }
+    for (const q of mant) setFlow(q.p.material, o.flow(q.z), yb);
+    for (const s of [front, back]) { if (!s) continue; s.g.shadowBlur = 0; s.g.clearRect(0, 0, TW, TH); o.draw(s.g, X, Y, s.z, S); s.g.shadowBlur = 0; if (real) soilLine(s.g, X, Y, (x) => o.h(x, s.z)); s.dt.update(); }
+    for (const s of sides) { const src = (s.sgn > 0 && back ? back : front).g.canvas; s.g.clearRect(0, 0, 32, TH); if (real) { const gr = s.g.createLinearGradient(0, Y(-1.5), 0, TH); gr.addColorStop(0, "#5a1408"); gr.addColorStop(1, "#d2601a"); s.g.fillStyle = gr; s.g.fillRect(0, Y(o.mtop ?? -2), 32, TH); } s.g.drawImage(src, s.sgn < 0 ? 2 : TW - 4, 0, 2, TH, 0, 0, 32, TH); s.dt.update(); }
   }
   return (BLK = { upd, top, sea, front, X, Y, S, TW, TH, o });
 }
+const MAT0 = [0, 0, 0];
+function soilLine(g, X, Y, f) {   // 단면 맨 위의 얇은 토양층(땅)과 퇴적물(해저)
+  for (const [land, col, w, dy] of [[true, "#4a3626", 7, 3], [true, "#5f7d38", 3, 0], [false, "#b9aa8a", 3, 1]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); let pen = false;
+    for (let i = 0; i <= 240; i++) { const x = -BW / 2 + (BW * i) / 240, h = f(x), ok = land ? h > 0.03 : h < -0.03; if (ok) { pen ? g.lineTo(X(x), Y(h) + dy) : g.moveTo(X(x), Y(h) + dy); pen = true; } else pen = false; } g.stroke(); } }
 // 지표 아래를 채우는 길(단면에서 x 를 따라 f(x) 아래)
-function under(g, X, Y, f, yb, x0 = -BW / 2, x1 = BW / 2, n = 200) { g.beginPath(); g.moveTo(X(x0), Y(yb)); for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n; g.lineTo(X(x), Y(f(x))); } g.lineTo(X(x1), Y(yb)); g.closePath(); }
+function under(g, X, Y, f, yb, x0 = -BW / 2, x1 = BW / 2, n = 200) { g.shadowBlur = 0; g.beginPath(); g.moveTo(X(x0), Y(yb)); for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n; g.lineTo(X(x), Y(f(x))); } g.lineTo(X(x1), Y(yb)); g.closePath(); }
 function band(g, X, Y, f1, f2, col, x0 = -BW / 2, x1 = BW / 2, n = 200) {   // f1(x) 와 f2(x) 사이를 칠한다
-  g.beginPath(); for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n; i ? g.lineTo(X(x), Y(f1(x))) : g.moveTo(X(x), Y(f1(x))); }
+  g.shadowBlur = 0; g.beginPath(); for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n; i ? g.lineTo(X(x), Y(f1(x))) : g.moveTo(X(x), Y(f1(x))); }
   for (let i = n; i >= 0; i--) { const x = x0 + ((x1 - x0) * i) / n; g.lineTo(X(x), Y(f2(x))); } g.closePath(); g.fillStyle = col; g.fill();
 }
 function asthBg(g, X, Y, yTop, yb) { const gr = g.createLinearGradient(0, Y(yTop), 0, Y(yb)); gr.addColorStop(0, COL.as1); gr.addColorStop(1, COL.as2); return gr; }
@@ -116,12 +126,14 @@ function rateCard(key, min, max, step, presets, label = "판이 움직이는 빠
   return `<section class="card"><h3>조절</h3>
     ${!key ? "" : `<div class="opts"><span class="lab">${label}</span><input type="range" id="rate" min="${min}" max="${max}" step="${step}" value="${RATE[key]}" style="flex:1;accent-color:var(--acc)"><b id="rateV" style="min-width:74px;text-align:right"></b></div>`}
     ${presets ? `<div class="opts"><span class="lab">실제 예</span>${presets.map(([n, v]) => `<button type="button" data-rate="${v}">${n}</button>`).join("")}</div>` : ""}
-    <div class="opts"><span class="lab">표시</span><button type="button" data-show="eq">지진</button><button type="button" data-show="volc">화산</button><button type="button" data-show="magma">마그마·대류</button></div></section>`;
+    <div class="opts"><span class="lab">표시</span><button type="button" data-show="eq">지진</button><button type="button" data-show="volc">화산</button><button type="button" data-show="magma">마그마</button><button type="button" data-show="arrow">대류 화살표</button></div>
+    <div class="opts"><span class="lab">보기</span><button type="button" data-look="real">사실적으로</button><button type="button" data-look="flat">구분 색으로</button></div></section>`;
 }
 function bindRate(key) {
   const r = $("rate"), sv = () => { $("rateV").textContent = (+RATE[key]).toFixed(1).replace(/\.0$/, "") + " cm/년"; r.value = RATE[key]; };
   if (r) { r.oninput = () => { RATE[key] = +r.value; sv(); }; sv(); }
   $("panel").querySelectorAll("[data-rate]").forEach((b) => (b.onclick = () => { RATE[key] = +b.dataset.rate; sv(); }));
+  $("panel").querySelectorAll("[data-look]").forEach((b) => { b.classList.toggle("on", LOOK === b.dataset.look); b.onclick = () => { if (LOOK === b.dataset.look) return; LOOK = b.dataset.look; const p = TL.playing, t = TL.t; openTab(tabK, true); TL.t = t; setPlay(p); }; });
   $("panel").querySelectorAll("[data-show]").forEach((b) => { b.classList.toggle("on", SHOW[b.dataset.show]); b.onclick = () => { SHOW[b.dataset.show] = !SHOW[b.dataset.show]; b.classList.toggle("on", SHOW[b.dataset.show]); }; });
 }
 function varCard(tabKey, items) { return `<div class="opts vars">${items.map(([k, n]) => `<button type="button" data-var="${k}" class="${VAR[tabKey] === k ? "on" : ""}">${n}</button>`).join("")}</div>`; }

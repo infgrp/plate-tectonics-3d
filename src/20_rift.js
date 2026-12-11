@@ -30,25 +30,25 @@ function rfDraw(g, X, Y, z, S) {
   const p = RP, yb = BLK.o.yb, hs = (x) => rfH(x, z), D = (x) => rfD(x, z), dd = (x) => D(x) - p.w, oc = (x) => dd(x) < 0;
   const crB = (x) => (oc(x) ? hs(x) - 0.3 * smooth(-0.6, 0, dd(x)) - 0.3 : Math.min(hs(x) - 0.1 - 0.5 * (1 - p.T), -0.95 + 0.8 * p.T * bump(dd(x), 0, 1.7)));
   const liB = (x) => (oc(x) ? Math.max(-3.4, crB(x) - 0.12 - 0.85 * Math.sqrt(Math.max(0, D(x)) / 2)) : Math.min(crB(x) - 0.08, -3.4 + 2.5 * p.T * bump(dd(x), 0, 2.4)));
-  under(g, X, Y, hs, yb); g.save(); g.clip(); g.fillStyle = asthBg(g, X, Y, -1, yb); g.fillRect(0, 0, BLK.TW, BLK.TH);
+  under(g, X, Y, hs, yb); g.save(); g.clip(); fillAsth(g, X, Y, -1, yb);
   const cx = 0.28 * Math.sin(z * 0.62);
   if (SHOW.magma) { const gr = g.createRadialGradient(X(cx), Y(-2.2), 10, X(cx), Y(-3), 3.4 * S); gr.addColorStop(0, `rgba(255,214,90,${0.35 + 0.6 * p.T})`); gr.addColorStop(0.5, "rgba(255,130,50,.4)"); gr.addColorStop(1, "rgba(255,120,40,0)"); g.fillStyle = gr; g.fillRect(X(cx - 4.5), Y(-0.6), 9 * S, 6 * S);
-    for (const s of [-1, 1]) { const P = smoothPath([[cx + s * 0.3, yb + 0.2], [cx + s * 0.35, -4.2], [cx + s * 1.2, -3.75 + 1.6 * p.T], [cx + s * 4, -3.9], [cx + s * 9.5, -4.1]]).map((q) => [X(q[0]), Y(q[1])]); gFlow(g, P, (CLK * 0.07) % 1, 7, "#ffe1a8", 12); } }
-  band(g, X, Y, crB, liB, COL.lm);
+    for (const s of [-1, 1]) { const P = smoothPath([[cx + s * 0.3, yb + 0.2], [cx + s * 0.35, -4.2], [cx + s * 1.2, -3.75 + 1.6 * p.T], [cx + s * 4, -3.9], [cx + s * 9.5, -4.1]]).map((q) => [X(q[0]), Y(q[1])]); SHOW.arrow && gFlow(g, P, (CLK * 0.07) % 1, 7, "#ffe1a8", 12); } }
+  band(g, X, Y, crB, liB, MT.lm());
   // 지각: 대륙(화강암질)과 새 해양 지각(현무암질)
-  band(g, X, Y, hs, crB, COL.cc, -BW / 2, cx - p.w); band(g, X, Y, hs, crB, COL.cc, cx + p.w, BW / 2);
-  if (p.w > 0.02) band(g, X, Y, hs, crB, COL.oc, cx - p.w, cx + p.w, 80);
+  band(g, X, Y, hs, crB, MT.cc(), -BW / 2, cx - p.w); band(g, X, Y, hs, crB, MT.cc(), cx + p.w, BW / 2);
+  if (p.w > 0.02) band(g, X, Y, hs, crB, MT.oc(), cx - p.w, cx + p.w, 80);
   // 대륙 지각의 층과 정단층
   g.strokeStyle = "rgba(90,66,40,.5)"; g.lineWidth = 2; for (const k of [0.3, 0.6]) for (const s of [-1, 1]) { g.beginPath(); for (let i = 0; i <= 80; i++) { const q = p.w + (i / 80) * (BW / 2 - p.w), x = cx + s * q, y = lerp(hs(x), crB(x), k); i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)); } g.stroke(); }
   if (p.s > 0.1) { g.strokeStyle = "rgba(30,20,12,.8)"; g.lineWidth = 3; for (const s of [-1, 1]) for (const u of [1, 2 / 3, 1 / 3]) { const q = p.w + p.gw * u, x = cx + s * q; g.beginPath(); g.moveTo(X(x + s * 0.08), Y(hs(x + s * 0.1) + 0.02)); g.lineTo(X(cx + s * (p.w + p.gw * u * 0.55)), Y(Math.max(crB(x), hs(x) - 0.95))); g.stroke(); } }
   if (SHOW.magma && p.s > 0.08) {   // 마그마가 올라오는 길
-    g.strokeStyle = COL.mag; g.lineWidth = 5; const k = smooth(0.08, 0.3, p.s);
+    g.strokeStyle = COL.mag; hotGlow(g); g.lineWidth = 5; const k = smooth(0.08, 0.3, p.s);
     if (p.w < 0.05) for (const s of [-1, 1]) { const vx = cx + s * (p.gw + 1.0) * (z * s < 0 ? 1 : 0.45); g.globalAlpha = k; g.beginPath(); g.moveTo(X(cx + s * 0.2), Y(-2.2 + 0.9 * p.T)); g.quadraticCurveTo(X(vx), Y(-1.2), X(vx), Y(hs(vx) - 0.05)); g.stroke(); g.globalAlpha = 1; }
-    else { g.fillStyle = COL.mag; g.beginPath(); g.ellipse(X(cx), Y(crB(cx) - 0.02), 0.4 * S, 0.18 * S, 0, 0, 6.2832); g.fill(); g.fillRect(X(cx) - 4, Y(hs(cx)), 8, (hs(cx) - crB(cx)) * S); }
+    else { g.fillStyle = COL.mag; hotGlow(g); g.beginPath(); g.ellipse(X(cx), Y(crB(cx) - 0.02), 0.4 * S, 0.18 * S, 0, 0, 6.2832); g.fill(); g.fillRect(X(cx) - 4, Y(hs(cx)), 8, (hs(cx) - crB(cx)) * S); }
     for (let i = 0; i < 5; i++) { const u = (CLK * 0.22 + i / 5) % 1; gDot(g, X(cx + Math.sin(i * 2.4) * 0.14), Y(lerp(-3, crB(cx), u)), 7 - u * 2, "#ffb347", Math.min(1, u * 5, (1 - u) * 4)); }
   }
   g.restore();
-  band(g, X, Y, (x) => Math.max(0, hs(x)), hs, COL.water);
+  band(g, X, Y, (x) => Math.max(0, hs(x)), hs, MT.water(g));
   if (SHOW.eq && p.s > 0.1) for (let i = 0; i < 6; i++) { const u = quakePh(i, 4.6); if (u < 1.6) { const x = cx + (i % 2 ? 1 : -1) * (p.w + p.gw * ((i % 3) + 1) / 3 - 0.2); gQuake(g, X(x), Y(hs(x) - 0.3 - (i % 3) * 0.2), 10, u); } }
   for (const s of [-1, 1]) gArrow(g, X(cx + s * (p.w + 3.4)), Y(-2.1), X(cx + s * (p.w + 3.4 + 1.2 + 0.8 * p.T)), Y(-2.1), "#fff", 8, 22);
   if (p.s > 0.31) gText(g, "해수면", X(-BW / 2) + 44, Y(0) - 6, "#cfe6ff", 20);
@@ -59,7 +59,7 @@ function rfTopInfo(x, z) { const p = RP, dd = rfD(x, z) - p.w; if (dd < 0) retur
   if (dd < p.gw && p.s > 0.12) return "<b>열곡</b> — 지각이 양쪽으로 당겨져 정단층을 따라 가운데가 내려앉은 길고 좁은 골짜기. 동아프리카 열곡대에는 탕가니카호 같은 깊은 호수가 줄지어 있다."; return "<b>대륙</b> — 갈라지기 전에는 하나였던 땅. 남아메리카와 아프리카의 해안선이 서로 맞는 까닭이다."; }
 function buildRift() {
   RF.s = 0; RP = rfP();
-  makeBlock({ yb: -6.4, yt: 2.2, h: rfH, col: rfCol, draw: rfDraw, back: true, secInfo: rfSecInfo, topInfo: rfTopInfo, nx: 200, nz: 60 });
+  makeBlock({ yb: -6.4, yt: 2.2, h: rfH, col: rfCol, mat: (x, z) => { const dd = rfD(x, z) - RP.w; return [dd < 0 ? 0.8 * bump(dd + RP.w, 0, 1.2) : 0, 0, bump(dd, 0, 2.2) * RP.T * 0.7]; }, mtop: -1.3, flow: (z) => ({ up: [[0.28 * Math.sin(z * 0.62), 1.5, 0.5 + 0.5 * RP.T]], yTop: -1.3 }), draw: rfDraw, back: true, secInfo: rfSecInfo, topInfo: rfTopInfo, nx: 200, nz: 60 });
   const zf = -BD / 2 - 0.03, cx = () => 0.28 * Math.sin(-5 * 0.62);
   tag("대륙 지각", () => v3(-7.6 , -0.3, zf), "big"); tag("암석권(판)", () => v3(7.2, -2.2, zf), "big"); tag("연약권", v3(-7.5, -5.2, zf), "big");
   tag("맨틀 물질 상승", () => (SHOW.magma ? v3(cx() + 1.7, -4.6, zf) : null), "na");

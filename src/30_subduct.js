@@ -38,20 +38,20 @@ function sbDraw(g, X, Y, z, S) {
   const yb = BLK.o.yb, xt = SB.xt, cc = SB.key === "cc", oo = SB.key === "oo", hs = (x) => sbH(x, z), P = SB.path, sEnd = P[P.length - 1][3];
   const toS = (pts) => pts.map((p) => [X(p[0]), Y(p[1])]);
   under(g, X, Y, hs, yb); g.save(); g.clip();
-  g.fillStyle = asthBg(g, X, Y, -1.5, yb); g.fillRect(0, 0, BLK.TW, BLK.TH);
+  fillAsth(g, X, Y, -1.5, yb);
   g.strokeStyle = "rgba(255,255,255,.22)"; g.setLineDash([10, 8]); g.lineWidth = 2; g.beginPath(); g.moveTo(0, Y(yD(660))); g.lineTo(BLK.TW, Y(yD(660))); g.stroke(); g.setLineDash([]);
-  if (SHOW.magma) for (const pth of [[[-9.5, -3.4], [-6, -3.3], [xt - 0.5, -3.5], [xt + 2.2, -5.2], [xt + 3.6, -7.4], [xt + 4.4, yb + 0.1]], [[9.6, -6.6], [7.5, -6.9], [SB.xa + 2.6, -5.6], [SB.xa + 1.6, -3.4], [SB.xa + 2.6, -2.9], [9.6, -3.1]]]) gFlow(g, toS(smoothPath(pth)), (CLK * 0.05) % 1, 6, "#ffe1a8", 11);
+  if (SHOW.magma) for (const pth of [[[-9.5, -3.4], [-6, -3.3], [xt - 0.5, -3.5], [xt + 2.2, -5.2], [xt + 3.6, -7.4], [xt + 4.4, yb + 0.1]], [[9.6, -6.6], [7.5, -6.9], [SB.xa + 2.6, -5.6], [SB.xa + 1.6, -3.4], [SB.xa + 2.6, -2.9], [9.6, -3.1]]]) SHOW.arrow && gFlow(g, toS(smoothPath(pth)), (CLK * 0.05) % 1, 6, "#ffe1a8", 11);
   // 들어오는 판(왼쪽)
   const litL = (x) => (cc ? lerp(-2.3, hs(x) - 1.0, smooth(CC.xc - 1.3, CC.xc, x)) : hs(x) - 1.0), crL = (x) => (cc ? lerp(-0.72 - 0.75 * ccM(x), hs(x) - 0.14, smooth(CC.xc - 1.3, CC.xc, x)) : hs(x) - 0.14);
-  band(g, X, Y, hs, litL, COL.lm, -BW / 2, xt, 120);
-  if (cc) { band(g, X, Y, hs, crL, COL.cc, -BW / 2, Math.min(xt, CC.xc - 0.6), 100); if (CC.xc - 0.6 < xt) band(g, X, Y, hs, crL, COL.oc, CC.xc - 0.6, xt, 60); } else band(g, X, Y, hs, crL, COL.oc, -BW / 2, xt, 120);
+  band(g, X, Y, hs, litL, MT.lm(), -BW / 2, xt, 120);
+  if (cc) { band(g, X, Y, hs, crL, MT.cc(), -BW / 2, Math.min(xt, CC.xc - 0.6), 100); if (CC.xc - 0.6 < xt) band(g, X, Y, hs, crL, MT.oc(), CC.xc - 0.6, xt, 60); } else band(g, X, Y, hs, crL, MT.oc(), -BW / 2, xt, 120);
   // 덮는 판(오른쪽): 섭입한 판 윗면보다 위쪽만
   g.save(); gPath(g, toS(P.map((p) => [p[0], p[1]]).concat([[BW / 2 + 1, -13], [BW / 2 + 1, 9], [xt, 9]]))); g.clip();
   const qa = SB.xa - xt, crR = (x) => { const q = x - xt; return oo ? hs(x) - 0.14 - 0.3 * smooth(0, 1, q) * 0 - 0.5 * bump(q, qa, 0.9) - 0.14 : -0.62 - 0.55 * bump(q, qa, 1.2) * (cc ? CC.act : 1) - (cc ? 0.75 * ccM(x) : 0.25 * smooth(qa, qa + 1, q) * (1 - smooth(qa + 2, qa + 5, q))); };
   const litR = () => (oo ? -1.95 : -2.3);
-  band(g, X, Y, hs, litR, COL.lm, xt, BW / 2, 120); band(g, X, Y, hs, crR, oo ? COL.oc : COL.cc, xt, BW / 2, 160);
+  band(g, X, Y, hs, litR, MT.lm(), xt, BW / 2, 120); band(g, X, Y, hs, crR, oo ? MT.oc() : MT.cc(), xt, BW / 2, 160);
   if (oo) { g.fillStyle = COL.ocL; g.beginPath(); g.ellipse(X(SB.xa), Y(-1.15), 0.9 * S, 0.42 * S, 0, 0, 6.2832); g.fill(); }
-  else if (!cc || CC.s < 0.5) { g.fillStyle = "#8f7a55"; gPath(g, toS([[xt + 0.05, hs(xt + 0.05)], [xt + 1.5, hs(xt + 1.5)], [xt + 1.3, slabY(xt + 1.3) + 0.03], [xt + 0.3, slabY(xt + 0.3) + 0.02]])); g.fill(); }   // 부가체(긁혀 쌓인 퇴적물)
+  else if (!cc || CC.s < 0.5) { g.fillStyle = mat("soil", "#8f7a55"); gPath(g, toS([[xt + 0.05, hs(xt + 0.05)], [xt + 1.5, hs(xt + 1.5)], [xt + 1.3, slabY(xt + 1.3) + 0.03], [xt + 0.3, slabY(xt + 0.3) + 0.02]])); g.fill(); }   // 부가체(긁혀 쌓인 퇴적물)
   if (cc && CC.k > 0.02) {   // 습곡과 충상 단층
     g.strokeStyle = "rgba(80,56,30,.75)"; g.lineWidth = 2.5; for (const f of [0.22, 0.42, 0.62, 0.82]) { g.beginPath(); for (let i = 0; i <= 160; i++) { const x = xt - 2.4 + (i / 160) * 9.6, m = ccM(x) / 1.9, top = hs(x), bot = x < xt ? crL(x) : crR(x), y = lerp(top, bot, f) + 0.13 * CC.k * m * Math.sin(x * 9 + f * 7); i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)); } g.stroke(); }
     g.strokeStyle = "rgba(25,15,8,.85)"; g.lineWidth = 3; g.globalAlpha = CC.k; for (let i = 0; i < 4; i++) { const x0 = xt - 1.3 + i * 0.75; g.beginPath(); g.moveTo(X(x0), Y(hs(x0))); g.quadraticCurveTo(X(x0 + 1.0), Y(-0.7), X(x0 + 2.6), Y(-1.15 - 0.2 * i)); g.stroke(); } g.globalAlpha = 1;
@@ -59,9 +59,9 @@ function sbDraw(g, X, Y, z, S) {
   g.restore();
   // 섭입한 판
   const sDet = 2.6, sink = cc ? CC.sink : 0, fade = cc ? 1 - 0.35 * smooth(0.5, 1, CC.s) : 1;
-  const slab = (s0, s1, dx, dy) => { g.globalAlpha = fade; g.fillStyle = COL.lm; gPath(g, toS(sbSlabPoly(s0, s1, 1.0, dx, dy))); g.fill(); g.fillStyle = COL.oc; gPath(g, toS(sbSlabPoly(s0, s1, 0.14, dx, dy))); g.fill(); g.globalAlpha = 1; };
+  const slab = (s0, s1, dx, dy) => { g.globalAlpha = fade; g.fillStyle = MT.lm(); gPath(g, toS(sbSlabPoly(s0, s1, 1.0, dx, dy))); g.fill(); g.fillStyle = MT.oc(); gPath(g, toS(sbSlabPoly(s0, s1, 0.14, dx, dy))); g.fill(); g.globalAlpha = 1; };
   if (sink > 0.02) { const a = sbAt(sDet)[2]; slab(sDet + 0.25, sEnd, Math.cos(a) * sink * 0.35, -sink); slab(0, sDet - 0.6 * smooth(0, 1.5, sink), 0, 0); } else slab(0, sEnd, 0, 0);
-  if (cc && CC.k > 0.02) { g.fillStyle = COL.cc; gPath(g, toS(sbSlabPoly(0, 2.5 * CC.k, 0.5))); g.fill(); }
+  if (cc && CC.k > 0.02) { g.fillStyle = MT.cc(); gPath(g, toS(sbSlabPoly(0, 2.5 * CC.k, 0.5))); g.fill(); }
   if (sink < 0.02) { g.strokeStyle = "rgba(15,20,28,.7)"; g.lineWidth = 3; gPath(g, toS(P.map((p) => [p[0], p[1]]))); g.stroke(); }   // 밀려 들어간 대륙 지각
   if (!cc || CC.s < 0.47) {   // 판과 함께 움직이는 표시
     g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = 2; const sp = 0.7, off = SB.shift % sp;
@@ -73,12 +73,12 @@ function sbDraw(g, X, Y, z, S) {
     g.globalAlpha = act; const mx = SB.xa, my = yD(95);
     const gr = g.createRadialGradient(X(mx), Y(my), 6, X(mx), Y(my), 0.95 * S); gr.addColorStop(0, "rgba(255,200,80,.95)"); gr.addColorStop(0.5, "rgba(255,110,40,.6)"); gr.addColorStop(1, "rgba(255,90,30,0)"); g.fillStyle = gr; g.fillRect(X(mx - 1.2), Y(my + 1.2), 2.4 * S, 2.4 * S);
     for (let i = 0; i < 9; i++) { const u = (CLK * 0.3 + i / 9) % 1, sp = sbAt(1.7 + (i % 5) * 0.28 + 0.9 * (SB.dip > 50 ? -0.4 : 0.2)); gDot(g, X(sp[0] + 0.05), Y(sp[1] + 0.06 + u * 0.55), 5, "#7fd4ff", (1 - u) * 0.95 * act); }
-    const cb = crR(mx) - 0.02, top = hs(mx); g.fillStyle = COL.mag; g.beginPath(); g.ellipse(X(mx), Y(cb + 0.22), 0.36 * S, 0.17 * S, 0, 0, 6.2832); g.fill(); g.fillRect(X(mx) - 3.5, Y(top), 7, (top - cb - 0.2) * S);
+    const cb = crR(mx) - 0.02, top = hs(mx); g.fillStyle = COL.mag; hotGlow(g); g.beginPath(); g.ellipse(X(mx), Y(cb + 0.22), 0.36 * S, 0.17 * S, 0, 0, 6.2832); g.fill(); g.fillRect(X(mx) - 3.5, Y(top), 7, (top - cb - 0.2) * S);
     for (let i = 0; i < 5; i++) { const u = (CLK * 0.16 + i / 5) % 1; gDot(g, X(mx + Math.sin(i * 2.4 + u * 3) * 0.1), Y(lerp(my + 0.2, cb + 0.15, u)), 9 - u * 3, "#ff8a3a", Math.min(1, u * 5, (1 - u) * 4) * act); }
     g.globalAlpha = 1;
   }
   g.restore();
-  band(g, X, Y, (x) => Math.max(0, hs(x)), hs, COL.water);
+  band(g, X, Y, (x) => Math.max(0, hs(x)), hs, MT.water(g));
   if (SHOW.eq) for (let i = 0; i < SB.E.length; i++) { const e = SB.E[i]; if (cc && (e.cc ? CC.k < 0.1 : CC.s > 0.5 && e.km > 60)) continue; if (!cc && e.cc) continue; const u = quakePh(i, 6.5); gQuake(g, X(e.x), Y(e.y), e.km, u); }
   // 판의 이동 화살표와 깊이 눈금
   gArrow(g, X(-8.3), Y(cc && CC.xc > -7 ? -1.6 : -1.62), X(-6.3), Y(cc && CC.xc > -7 ? -1.6 : -1.62), "#fff", 8, 22);
@@ -108,7 +108,7 @@ function sbTopInfo(x, z) { const h = sbH(x, z), cc = SB.key === "cc", oo = SB.ke
 function buildSub(key) {
   SB.key = key; SB.shift = 0; SIM = 0; Object.assign(SB, key === "oc" ? { xt: -3.5, dip: 38, ytr0: -1.9 } : key === "oo" ? { xt: -2.5, dip: 62, ytr0: -2.5 } : { xt: 0, dip: 40, ytr0: -1.85 });
   CC = { s: 0, xc: -99, k: 0, act: 1, ytr: SB.ytr0, sink: 0 }; sbPath(); sbQuakes();
-  makeBlock({ yb: -8.7, yt: 3.3, h: sbH, col: sbCol, draw: sbDraw, secInfo: sbSecInfo, topInfo: sbTopInfo, nx: 200, nz: 60 });
+  makeBlock({ yb: -8.7, yt: 3.3, h: sbH, col: sbCol, mtop: key === "oo" ? -2.6 : -2.0, flow: () => ({ up: [[-9.6, 1.6, 0.35]], dn: [[SB.xt + 3.4, 2.3, 1]], yTop: -2.1 }), draw: sbDraw, secInfo: sbSecInfo, topInfo: sbTopInfo, nx: 200, nz: 60 });
   const zf = -BD / 2 - 0.03, cc = key === "cc", oo = key === "oo";
   // 화산: 용암과 연기
   SB.lava = []; const lm = new B.StandardMaterial("lava", scene); lm.emissiveColor = new C3(1, 0.42, 0.1); lm.diffuseColor = C3.Black(); lm.disableLighting = true;

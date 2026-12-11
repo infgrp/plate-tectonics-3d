@@ -14,30 +14,31 @@ function fcH(x, z) {
 function fcDraw(g, X, Y, z, S) {
   const yb = BLK.o.yb, xt = SB.xt, xr = FC.xr, hs = (x) => fcH(x, z), P = SB.path, sEnd = P[P.length - 1][3], toS = (pts) => pts.map((p) => [X(p[0]), Y(p[1])]);
   const litB = (x) => hs(x) - 0.26 - 1.2 * Math.sqrt(Math.abs(x - xr) / 12), ph = ((CLK * 0.6) % 1) * 0.5;
-  under(g, X, Y, hs, yb); g.save(); g.clip(); g.fillStyle = asthBg(g, X, Y, -1.5, yb); g.fillRect(0, 0, BLK.TW, BLK.TH);
+  under(g, X, Y, hs, yb); g.save(); g.clip(); fillAsth(g, X, Y, -1.5, yb);
   const gr = g.createRadialGradient(X(xr), Y(-1.4), 8, X(xr), Y(-2.2), 2.6 * S); gr.addColorStop(0, "rgba(255,214,90,.9)"); gr.addColorStop(1, "rgba(255,120,40,0)"); g.fillStyle = gr; g.fillRect(X(xr - 3), Y(-0.5), 6 * S, 4.5 * S);
   if (FC.on.conv) { for (const pth of [[[xr + 0.3, yb + 0.3], [xr + 0.4, -3.4], [xr + 1.6, -2.9], [0, -3.1], [xt - 0.8, -3.6], [xt + 1.6, -5.6], [xt + 2.6, yb + 0.2]], [[xt + 1.2, -7.9], [0, -7.6], [xr + 1.5, -7.2], [xr + 0.9, -5]], [[xr - 0.3, yb + 0.3], [xr - 0.4, -3.4], [xr - 1.5, -2.9], [-9.8, -3.0]]]) gFlow(g, toS(smoothPath(pth)), (CLK * 0.05) % 1, 7, "#ffe1a8", 12); }
-  for (let x = -BW / 2; x < xt; x += 0.25) band(g, X, Y, hs, litB, css3(mix3([0.66, 0.42, 0.22], [0.27, 0.36, 0.42], clamp(fcAge(x + 0.12)))), x, Math.min(xt, x + 0.27), 3);   // 식을수록 차갑고 두껍게
-  band(g, X, Y, hs, (x) => hs(x) - 0.14, COL.oc, -BW / 2, xt, 120);
+  if (REAL()) { band(g, X, Y, hs, litB, MT.lm(), -BW / 2, xt, 120); for (let x = -BW / 2; x < xt; x += 0.25) band(g, X, Y, hs, litB, `rgba(255,110,30,${(0.55 * (1 - clamp(fcAge(x + 0.12) * 1.6))).toFixed(2)})`, x, Math.min(xt, x + 0.27), 3); }
+  else for (let x = -BW / 2; x < xt; x += 0.25) band(g, X, Y, hs, litB, css3(mix3([0.66, 0.42, 0.22], [0.27, 0.36, 0.42], clamp(fcAge(x + 0.12)))), x, Math.min(xt, x + 0.27), 3);   // 식을수록 차갑고 두껍게
+  band(g, X, Y, hs, (x) => hs(x) - 0.14, MT.oc(), -BW / 2, xt, 120);
   g.save(); gPath(g, toS(P.map((p) => [p[0], p[1]]).concat([[BW / 2 + 1, -13], [BW / 2 + 1, 9], [xt, 9]]))); g.clip();
-  band(g, X, Y, hs, () => -2.3, COL.lm, xt, BW / 2, 60); band(g, X, Y, hs, (x) => -0.62 - 0.5 * bump(x - xt, SB.xa - xt, 1.2), COL.cc, xt, BW / 2, 80); g.restore();
-  g.fillStyle = "rgb(69,92,107)"; gPath(g, toS(sbSlabPoly(0, sEnd, 1.3))); g.fill(); g.fillStyle = COL.oc; gPath(g, toS(sbSlabPoly(0, sEnd, 0.14))); g.fill();
+  band(g, X, Y, hs, () => -2.3, MT.lm(), xt, BW / 2, 60); band(g, X, Y, hs, (x) => -0.62 - 0.5 * bump(x - xt, SB.xa - xt, 1.2), MT.cc(), xt, BW / 2, 80); g.restore();
+  g.fillStyle = mat("perid", "rgb(69,92,107)"); gPath(g, toS(sbSlabPoly(0, sEnd, 1.3))); g.fill(); g.fillStyle = MT.oc(); gPath(g, toS(sbSlabPoly(0, sEnd, 0.14))); g.fill();
   g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = 2; const sp = 0.7, off = FC.shift % sp;
   for (let d = off; d < 14; d += sp) for (const s of [-1, 1]) { const x = xr + s * d; if (x < -BW / 2 || x > xt) continue; g.beginPath(); g.moveTo(X(x), Y(hs(x))); g.lineTo(X(x), Y(hs(x) - 0.14)); g.stroke(); }
   for (let s = (off + (xt - xr)) % sp; s < sEnd; s += sp) { const p = sbAt(s); g.beginPath(); g.moveTo(X(p[0]), Y(p[1])); g.lineTo(X(p[0] - Math.sin(p[2]) * 0.14), Y(p[1] - Math.cos(p[2]) * 0.14)); g.stroke(); }
-  g.fillStyle = COL.mag; g.beginPath(); g.ellipse(X(xr), Y(hs(xr) - 0.3), 0.35 * S, 0.16 * S, 0, 0, 6.2832); g.fill();
+  g.fillStyle = COL.mag; hotGlow(g); g.beginPath(); g.ellipse(X(xr), Y(hs(xr) - 0.3), 0.35 * S, 0.16 * S, 0, 0, 6.2832); g.fill();
   if (FC.on.conv) for (const x of [-3.5, 0, 2.6]) gArrow(g, X(x + ph), Y(litB(x) - 0.22), X(x + ph + 1.0), Y(litB(x + 1) - 0.22), "#ffe89a", 6, 16);
   if (FC.on.push) for (const s of [-1, 1]) { const x0 = xr + s * (0.8 + ph), x1 = xr + s * (2.9 + ph); if (x1 < -BW / 2 + 0.2) continue; gArrow(g, X(x0), Y(hs(x0) - 0.62), X(x1), Y(hs(x1) - 0.78), "#ffa53a", 13, 30); }
   if (FC.on.pull) { const a = sbAt(2.4 + ph * 1.2), b = sbAt(5.2 + ph * 1.2), o = 0.7; gArrow(g, X(a[0] - Math.sin(a[2]) * o), Y(a[1] - Math.cos(a[2]) * o), X(b[0] - Math.sin(b[2]) * o), Y(b[1] - Math.cos(b[2]) * o), "#5fd2ff", 22, 46); }
   g.restore();
-  band(g, X, Y, (x) => Math.max(0, hs(x)), hs, COL.water);
+  band(g, X, Y, (x) => Math.max(0, hs(x)), hs, MT.water(g));
   gText(g, "해수면", X(-BW / 2) + 44, Y(0) - 6, "#cfe6ff", 20);
 }
 function fcSecInfo(x, y) { const h = fcH(x, -5), xt = SB.xt; if (y > h) return INFO.water; if (x > xt) { const sy = slabY(x); if (sy > -90 && y < sy + 0.1 && y > sy - 1.9) return FINFO.pull; return y > -2.3 && (sy < -90 || y > sy) ? INFO.litho + " 덮는 판." : FINFO.conv; }
   const lb = h - 0.26 - 1.2 * Math.sqrt(Math.abs(x - FC.xr) / 12); if (y < lb) return FINFO.conv; return Math.abs(x - FC.xr) < 4 ? FINFO.push : INFO.litho + " 해령에서 멀어질수록 <b>식어서 두꺼워지고 밀도가 커진다</b>. 그래서 오래된 판일수록 해구에서 잘 가라앉는다."; }
 function buildForce() {
   FC.shift = 0; SIM = 0; SB.key = "fc"; Object.assign(SB, { xt: 4.2, dip: 50, ytr0: -2.0 }); sbPath();
-  makeBlock({ yb: -8.7, yt: 2.6, h: fcH, col: (x, z, h) => topoCol(h), draw: fcDraw, secInfo: fcSecInfo, topInfo: (x) => (Math.abs(x - FC.xr) < 0.5 ? rgTopInfo(RG.off * -1, -3) : x < SB.xt ? "<b>해양판</b> — 해령에서 만들어져 해구까지 한 덩어리로 움직인다." : "<b>덮는 판</b>"), nx: 200, nz: 50 });
+  makeBlock({ yb: -8.7, yt: 2.6, h: fcH, col: (x, z, h) => topoCol(h), mat: (x) => [x < SB.xt ? 1 - 0.85 * clamp(fcAge(x) * 1.5) : 0, 0.8 * Math.exp(-Math.abs(x - FC.xr) / 0.1), 0], mtop: -2.1, flow: () => ({ up: [[FC.xr, 1.3, 1]], dn: [[SB.xt + 2.8, 2.1, 1]], yTop: -1.6 }), draw: fcDraw, secInfo: fcSecInfo, topInfo: (x) => (Math.abs(x - FC.xr) < 0.5 ? rgTopInfo(RG.off * -1, -3) : x < SB.xt ? "<b>해양판</b> — 해령에서 만들어져 해구까지 한 덩어리로 움직인다." : "<b>덮는 판</b>"), nx: 200, nz: 50 });
   const zf = -BD / 2 - 0.03;
   tag("해령", v3(FC.xr, 0.35, zf), "hot"); tag("해구", v3(SB.xt, 0.35, zf), "hot"); tag("연약권", v3(-8.2, -5.6, zf), "big");
   tag("젊다 · 뜨겁다 · 얇다", v3(FC.xr + 1.7, -1.9, zf), "dim"); tag("오래되었다 · 차갑다 · 두껍다 · 무겁다", v3(1.0, -1.55, zf), "dim");
@@ -76,21 +77,21 @@ const hsH = (x, z) => -1.1 + 0.16 * bump(x, HS.xh, 2.6) + 0.03 * Math.sin((x + H
 function hsCol(x, z, h) { if (h < 0) return seaCol(h); const I = hsNear(x, z)[1]; return mix3(landCol(h * 1.3), [0.2, 0.17, 0.16], I ? Math.exp(-I.age / 1.2) : 0); }
 function hsDraw(g, X, Y, z, S) {
   const yb = BLK.o.yb, xh = HS.xh, hs = (x) => hsH(x, z), base = (x) => -1.1 + 0.16 * bump(x, xh, 2.6), litB = (x) => base(x) - 1.15 + 0.3 * bump(x, xh - 0.4, 1.6);
-  under(g, X, Y, hs, yb); g.save(); g.clip(); g.fillStyle = asthBg(g, X, Y, -1.5, yb); g.fillRect(0, 0, BLK.TW, BLK.TH);
+  under(g, X, Y, hs, yb); g.save(); g.clip(); fillAsth(g, X, Y, -1.5, yb);
   // 플룸: 제자리에서 올라와 판 밑에서 판이 움직이는 쪽으로 퍼진다
   const pg = g.createLinearGradient(X(xh - 1), 0, X(xh + 1), 0); pg.addColorStop(0, "rgba(255,150,50,0)"); pg.addColorStop(0.5, "rgba(255,214,90,.95)"); pg.addColorStop(1, "rgba(255,150,50,0)"); g.fillStyle = pg;
   gPath(g, [[X(xh - 1.0), Y(yb)], [X(xh - 0.75), Y(-3.2)], [X(xh + 0.75), Y(-3.2)], [X(xh + 1.0), Y(yb)]]); g.fill();
   const hg = g.createRadialGradient(X(xh - 0.6), Y(-2.5), 6, X(xh - 0.6), Y(-2.5), 3.2 * S); hg.addColorStop(0, "rgba(255,220,100,.95)"); hg.addColorStop(1, "rgba(255,130,40,0)"); g.fillStyle = hg; g.beginPath(); g.ellipse(X(xh - 0.8), Y(-2.55), 3.2 * S, 0.75 * S, 0, 0, 6.2832); g.fill();
   if (SHOW.magma) for (let i = 0; i < 9; i++) { const u = (CLK * 0.13 + i / 9) % 1; gDot(g, X(xh + Math.sin(i * 2.4) * 0.3), Y(lerp(yb, -2.6, u)), 10 - u * 3, "#fff0b0", Math.min(1, u * 6, (1 - u) * 5) * 0.8); }
-  band(g, X, Y, hs, litB, COL.lm); band(g, X, Y, (x) => Math.min(hs(x), base(x) + 0.02), (x) => base(x) - 0.14, COL.oc);
-  for (const I of HS.isl) { if (I.x < -BW / 2 || I.H < 0.05) continue; band(g, X, Y, hs, base, I.d < 2 ? "#4b4340" : "#57534f", I.x - 2.6, I.x + 2.6, 60);   // 화산체(현무암)
+  band(g, X, Y, hs, litB, MT.lm()); band(g, X, Y, (x) => Math.min(hs(x), base(x) + 0.02), (x) => base(x) - 0.14, MT.oc());
+  for (const I of HS.isl) { if (I.x < -BW / 2 || I.H < 0.05) continue; band(g, X, Y, hs, base, mat("basalt", I.d < 2 ? "#4b4340" : "#57534f", 0, 0.3), I.x - 2.6, I.x + 2.6, 60);   // 화산체(현무암)
     const top = hs(I.x), act = I.d < 2 && SHOW.magma; g.strokeStyle = act ? COL.mag : "rgba(30,26,24,.55)"; g.lineWidth = act ? 7 : 3; g.beginPath(); g.moveTo(X(act ? lerp(xh, I.x, 0.5) : I.x), Y(act ? litB(I.x) - 0.2 : base(I.x) - 0.14)); g.lineTo(X(I.x), Y(top - 0.04)); g.stroke();
-    if (act) { g.fillStyle = COL.mag; g.beginPath(); g.ellipse(X(I.x), Y(base(I.x) - 0.3), 0.3 * S, 0.14 * S, 0, 0, 6.2832); g.fill(); } }
+    if (act) { g.fillStyle = COL.mag; hotGlow(g); g.beginPath(); g.ellipse(X(I.x), Y(base(I.x) - 0.3), 0.3 * S, 0.14 * S, 0, 0, 6.2832); g.fill(); } }
   g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = 2; for (let x = xh + 4 - ((HS.shift) % 0.7); x > -BW / 2; x -= 0.7) { if (x > BW / 2) continue; g.beginPath(); g.moveTo(X(x), Y(base(x))); g.lineTo(X(x), Y(base(x) - 0.14)); g.stroke(); }
   const ph = ((CLK * 0.6) % 1) * 0.6; gArrow(g, X(-3 - ph), Y(-1.75), X(-5 - ph), Y(-1.75), "#fff", 8, 22);
   if (SHOW.eq) for (let i = 0; i < 4; i++) { const u = quakePh(i, 4.4); if (u < 1.6) gQuake(g, X(xh - 0.4 + Math.sin(i * 5) * 0.5), Y(-1.3 - (i % 3) * 0.25), 10, u); }
   g.restore();
-  band(g, X, Y, (x) => Math.max(0, hs(x)), hs, COL.water);
+  band(g, X, Y, (x) => Math.max(0, hs(x)), hs, MT.water(g));
   gText(g, "실제 플룸은 훨씬 깊은 곳에서 올라온다 (깊이를 줄여 그림)", X(xh - 5.2), Y(yb) - 14, "#f3dcc0", 19);
 }
 function hsSecInfo(x, y) { const h = hsH(x, -5); if (y > h) return INFO.water; if (Math.abs(x - HS.xh) < 1.1 && y < -2.6) return "<b>플룸</b> — 맨틀 깊은 곳(핵과 맨틀의 경계 부근으로 여겨진다)에서 올라오는 가늘고 뜨거운 상승류. 판이 움직여도 <b>거의 제자리</b>에 있다.";
@@ -99,8 +100,8 @@ function hsTopInfo(x, z) { const [m, I] = hsNear(x, z); if (I && m > 0.3) return
   return "<b>태평양판의 해저</b> — 열점 위를 1년에 약 8~9 cm씩 북서쪽으로 지나간다."; }
 function buildHot() {
   HS.shift = 0.9; SIM = 0; hsStep();
-  makeBlock({ yb: -7.2, yt: 2.6, h: hsH, col: hsCol, draw: hsDraw, secInfo: hsSecInfo, topInfo: hsTopInfo, nx: 200, nz: 50 });
-  const zf = -BD / 2 - 0.03; BLK.sea.material.alpha = 0.42;
+  makeBlock({ yb: -7.2, yt: 2.6, h: hsH, col: hsCol, mat: (x, z) => { const [m, I] = hsNear(x, z); return [I && m > 0.08 ? Math.exp(-I.age / 1.6) : 0, I && I.d < 2 && SHOW.volc ? 0.9 * Math.exp(-Math.hypot(x - I.x, z + 5) * 9) : 0, 0]; }, mtop: -1.25, flow: () => ({ up: [[HS.xh, 0.75, 1.25]], yTop: -2.2 }), draw: hsDraw, secInfo: hsSecInfo, topInfo: hsTopInfo, nx: 200, nz: 50 });
+  const zf = -BD / 2 - 0.03; if (!REAL()) BLK.sea.material.alpha = 0.42;
   tag("열점 (제자리)", v3(HS.xh + 0.2, -2.9, zf), "hot"); tag("플룸", v3(HS.xh + 1.6, -5.2, zf), "na"); tag("태평양판 (북서쪽으로 움직임)", v3(-4, -2.2, zf), "big"); tag("연약권", v3(-8.2, -5.6, zf), "big");
   HS.tags = HS.isl.map((_, i) => tag("", () => { const I = HS.isl[i]; return I.x > -9.7 && I.H > 0.12 ? v3(I.x, hsH(I.x, -5) + 0.55, zf) : null; }, "val"));
   const lm = new B.StandardMaterial("lava", scene); lm.emissiveColor = new C3(1, 0.42, 0.1); lm.diffuseColor = C3.Black(); lm.disableLighting = true;

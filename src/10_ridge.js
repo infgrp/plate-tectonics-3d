@@ -45,20 +45,21 @@ function rgTopTex(g, W, H) {
 function rgDraw(g, X, Y, z, S) {
   const ax = rgAxis(z), v = rgV(), yb = BLK.o.yb, hs = (x) => rgH(x, z), age = (x) => Math.abs(x - ax) / v;
   const sed = (x) => hs(x) - Math.min(0.28, 0.0055 * age(x)), cr = (x) => sed(x) - 0.32, li = (x) => cr(x) - Math.min(1.75, 0.2 * Math.sqrt(age(x)));
-  under(g, X, Y, hs, yb); g.save(); g.clip(); g.fillStyle = asthBg(g, X, Y, -1, yb); g.fillRect(0, 0, BLK.TW, BLK.TH);
+  under(g, X, Y, hs, yb); g.save(); g.clip(); fillAsth(g, X, Y, -1, yb);
   if (SHOW.magma) {   // 압력이 낮아져 녹는 곳과 대류
     const gr = g.createRadialGradient(X(ax), Y(-1.6), 10, X(ax), Y(-2.6), 3.2 * S); gr.addColorStop(0, "rgba(255,214,90,.95)"); gr.addColorStop(0.45, "rgba(255,130,50,.5)"); gr.addColorStop(1, "rgba(255,120,40,0)"); g.fillStyle = gr; g.fillRect(X(ax - 4), Y(-0.8), 8 * S, 5 * S);
-    for (const s of [-1, 1]) { const P = smoothPath([[ax + s * 0.25, yb + 0.2], [ax + s * 0.3, -3.2], [ax + s * 0.9, -2.5], [ax + s * 3, -2.75], [ax + s * 6.5, -3.0], [ax + s * 9.5, -3.2]]).map((p) => [X(p[0]), Y(p[1])]); gFlow(g, P, (CLK * 0.07) % 1, 7, "#ffe1a8", 12); }
+    for (const s of [-1, 1]) { const P = smoothPath([[ax + s * 0.25, yb + 0.2], [ax + s * 0.3, -3.2], [ax + s * 0.9, -2.5], [ax + s * 3, -2.75], [ax + s * 6.5, -3.0], [ax + s * 9.5, -3.2]]).map((p) => [X(p[0]), Y(p[1])]); SHOW.arrow && gFlow(g, P, (CLK * 0.07) % 1, 7, "#ffe1a8", 12); }
   }
-  band(g, X, Y, cr, li, COL.lm); band(g, X, Y, sed, cr, COL.oc); band(g, X, Y, hs, sed, COL.sed);
+  band(g, X, Y, cr, li, MT.lm()); band(g, X, Y, sed, cr, MT.oc()); band(g, X, Y, hs, sed, MT.sed());
+  if (REAL() && RG.mode === "real") for (let i = 0; i < 8; i++) { const d0 = i * 0.16; for (const sg of [-1, 1]) band(g, X, Y, sed, cr, `rgba(255,${70 + i * 8},20,${(0.8 * (1 - i / 8)).toFixed(2)})`, Math.min(ax + sg * d0, ax + sg * (d0 + 0.17)), Math.max(ax + sg * d0, ax + sg * (d0 + 0.17)), 3); }   // 갓 생긴 지각은 아직 달아올라 있다
   if (RG.mode === "pol") chronBands((BW / 2 + RG.off) / v, (a0, a1, n) => { for (const s of [-1, 1]) { const xa = ax + s * a0 * v, xb = ax + s * a1 * v; band(g, X, Y, sed, cr, n ? "#f2ead8" : "#28303c", Math.min(xa, xb), Math.max(xa, xb), 6); } });
   else { g.strokeStyle = "rgba(255,255,255,.16)"; g.lineWidth = 2; for (let b = Math.ceil((SIM - 12 / v) / 0.7) * 0.7; b < SIM; b += 0.7) for (const s of [-1, 1]) { const x = ax + s * (SIM - b) * v; if (Math.abs(x) > BW / 2) continue; g.beginPath(); g.moveTo(X(x), Y(sed(x))); g.lineTo(X(x), Y(cr(x))); g.stroke(); } }
   if (SHOW.magma) {   // 마그마 방과 올라오는 마그마
-    g.fillStyle = COL.mag; g.beginPath(); g.ellipse(X(ax), Y(cr(ax) - 0.05), 0.42 * S, 0.2 * S, 0, 0, 6.2832); g.fill(); g.fillRect(X(ax) - 4, Y(hs(ax)), 8, (hs(ax) - cr(ax)) * S);
+    g.fillStyle = COL.mag; hotGlow(g); g.beginPath(); g.ellipse(X(ax), Y(cr(ax) - 0.05), 0.42 * S, 0.2 * S, 0, 0, 6.2832); g.fill(); g.fillRect(X(ax) - 4, Y(hs(ax)), 8, (hs(ax) - cr(ax)) * S);
     for (let i = 0; i < 5; i++) { const u = (CLK * 0.22 + i / 5) % 1; gDot(g, X(ax + Math.sin(i * 2.4) * 0.12), Y(lerp(-2.6, cr(ax), u)), 7 - u * 2, "#ffb347", Math.min(1, u * 5, (1 - u) * 4)); }
   }
   g.restore();
-  band(g, X, Y, () => 0, hs, COL.water);
+  band(g, X, Y, () => 0, hs, MT.water(g));
   if (SHOW.eq) for (let i = 0; i < 6; i++) { const u = quakePh(i, 4.6); if (u < 1.6) gQuake(g, X(ax + Math.sin(i * 5.1) * 0.5), Y(hs(ax) - 0.25 - (i % 3) * 0.16), 8, u); }
   for (const s of [-1, 1]) gArrow(g, X(ax + s * 3.2), Y(-2.05 - 0.02 * 0), X(ax + s * 5.0), Y(-2.05), "#fff", 8, 22);
   // 깊이 눈금(지형은 과장)
@@ -70,8 +71,8 @@ function rgTopInfo(x, z) { const a = rgAge(x, z); if (Math.abs(z) < 0.3) return 
   if (Math.abs(x - rgAxis(z)) < 0.25) return "<b>해령</b> — 판이 양쪽으로 벌어지는 틈으로 마그마가 올라와 굳어 새 해양 지각이 만들어지는 해저 산맥."; return `<b>해양저</b> — 해령에서 ${(Math.abs(x - rgAxis(z)) * 100).toFixed(0)} km 떨어진 곳. 나이 약 <b>${a.toFixed(0)}백만 년</b>, 수심 약 <b>${Math.min(6.2, 2.6 + 0.365 * Math.sqrt(a)).toFixed(1)} km</b>.`; }
 function buildRidge(key, off) {
   RG.key = key; RG.off = off; SIM = 0;
-  makeBlock({ yb: -6.4, yt: 1.2, h: rgH, topTex: rgTopTex, draw: rgDraw, back: true, secInfo: rgSecInfo, topInfo: rgTopInfo, nx: 200, nz: 60 });
-  BLK.sea.material.alpha = 0.34;
+  makeBlock({ yb: -6.4, yt: 1.2, h: rgH, topTex: rgTopTex, realOk: () => RG.mode === "real", mat: (x, z) => { const d = Math.abs(x - rgAxis(z)); return [1 - 0.85 * clamp(rgAge(x, z) / 22), SHOW.magma ? 0.9 * Math.exp(-d / 0.1) : 0, 0]; }, mtop: -1.5, flow: (z) => ({ up: [[rgAxis(z), 1.3, 1]], yTop: -1.5 }), draw: rgDraw, back: true, secInfo: rgSecInfo, topInfo: rgTopInfo, nx: 160, nz: 48 });
+  if (!REAL()) BLK.sea.material.alpha = 0.34;
   const zf = -BD / 2 - 0.03;
   tag("해령", () => v3(-RG.off, rgH(-RG.off, -4.9) + 0.75, zf), "hot");
   tag("해령", () => v3(-RG.off, rgH(-RG.off, -2.5) + 0.5, -2.5), "hot"); tag("해령", () => v3(RG.off, rgH(RG.off, 2.5) + 0.5, 2.5), "hot");
@@ -95,7 +96,7 @@ function ridgeGraph() {
   curve(g, (x) => Math.min(6.2, 2.6 + 0.365 * Math.sqrt(x / v)), 0, xmax, a.X, a.Y, "#7fe7ff", 4);
   g.fillStyle = "#ffd24a"; g.font = "20px 'Noto Sans KR', sans-serif"; g.textAlign = "center";
   for (const x of [250, 500, 750, 1000]) g.fillText(`${(x / v).toFixed(0)}`, a.X(x), 22);
-  g.textAlign = "left"; g.fillText("나이(백만 년) →", 80, 22); g.fillStyle = "#a9b9cc"; g.fillText("수심", 6, 26);
+  g.textAlign = "left"; g.fillText("나이 →", 84, 22); g.fillStyle = "#a9b9cc"; g.fillText("수심", 6, 26);
 }
 const ST_RIDGE = [
   { n: "해령: 판이 양쪽으로 벌어진다", t0: 0, d: "해령을 사이에 두고 두 해양판이 <b>서로 멀어진다</b>. 벌어진 틈은 비지 않는다. 아래에서 맨틀 물질이 올라와 계속 메우기 때문이다." },

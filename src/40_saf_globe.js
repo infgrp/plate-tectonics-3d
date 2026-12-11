@@ -8,17 +8,22 @@ function sfU(x) { const S = sfSlip(SF.years), U = sfFar(SF.years), s = x < 0 ? 1
 const sfH = (x, z0) => 0.22 + 0.13 * nz2(x * 0.45, z0 * 0.45) - 0.2 * bump(x, 0, 0.32);
 function sfTex() {
   const dt = new B.DynamicTexture("sfT", { width: 1024, height: 512 }, scene, true), g = dt.getContext(), W = 1024, H = 512, X = (x) => ((x + 10) / 20) * W, Z = (z) => ((5 - z) / 10) * H;
+  SF.paint = () => { const R = REAL() && TIMG.grass && TIMG.soil; if (R) { g.fillStyle = PCTX.createPattern(TIMG.grass, "repeat"); g.fillRect(0, 0, W, H); }
   seed = 5; const cols = ["#6f9a4c", "#86a852", "#b9b06a", "#7d9c58", "#a7a25f", "#5f8f4a"];
-  for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) { g.fillStyle = cols[Math.floor(rr(0, 6))]; g.fillRect(i * 128, j * 128, 128, 128); g.strokeStyle = "rgba(40,60,30,.25)"; g.lineWidth = 2; for (let k = 8; k < 128; k += 12) { g.beginPath(); (i + j) % 2 ? (g.moveTo(i * 128 + k, j * 128), g.lineTo(i * 128 + k, j * 128 + 128)) : (g.moveTo(i * 128, j * 128 + k), g.lineTo(i * 128 + 128, j * 128 + k)); g.stroke(); } }
-  g.strokeStyle = "#3b7fc4"; g.lineWidth = 12; g.beginPath(); for (let x = -10; x <= 10; x += 0.25) { const z = 1.2 + 0.5 * Math.sin(x * 0.7); x === -10 ? g.moveTo(X(x), Z(z)) : g.lineTo(X(x), Z(z)); } g.stroke();          // 하천
-  g.strokeStyle = "#4a4a4e"; g.lineWidth = 16; g.beginPath(); g.moveTo(0, Z(-2)); g.lineTo(W, Z(-2)); g.stroke(); g.strokeStyle = "#f3e9a6"; g.lineWidth = 2; g.setLineDash([14, 12]); g.beginPath(); g.moveTo(0, Z(-2)); g.lineTo(W, Z(-2)); g.stroke(); g.setLineDash([]);   // 도로
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) { const cl = cols[Math.floor(rr(0, 6))], bare = (i * 3 + j) % 4 === 0; if (R) { g.globalAlpha = bare ? 0.88 : 0.3; g.fillStyle = bare ? PCTX.createPattern(TIMG.soil, "repeat") : cl; } else g.fillStyle = cl; g.fillRect(i * 128, j * 128, 128, 128); g.globalAlpha = 1; g.strokeStyle = "rgba(40,60,30,.25)"; g.lineWidth = 2; for (let k = 8; k < 128; k += 12) { g.beginPath(); (i + j) % 2 ? (g.moveTo(i * 128 + k, j * 128), g.lineTo(i * 128 + k, j * 128 + 128)) : (g.moveTo(i * 128, j * 128 + k), g.lineTo(i * 128 + 128, j * 128 + k)); g.stroke(); } }
+  for (const [c0, w0] of R ? [["#8a7558", 24], ["#2f6fae", 11]] : [["#3b7fc4", 12]]) { g.strokeStyle = c0; g.lineWidth = w0; g.beginPath(); for (let x = -10; x <= 10; x += 0.25) { const z = 1.2 + 0.5 * Math.sin(x * 0.7); x === -10 ? g.moveTo(X(x), Z(z)) : g.lineTo(X(x), Z(z)); } g.stroke(); }          // 하천
+  if (R) { g.strokeStyle = "#8d7a60"; g.lineWidth = 26; g.beginPath(); g.moveTo(0, Z(-2)); g.lineTo(W, Z(-2)); g.stroke(); }
+  g.strokeStyle = R ? "#38383c" : "#4a4a4e"; g.lineWidth = 16; g.beginPath(); g.moveTo(0, Z(-2)); g.lineTo(W, Z(-2)); g.stroke(); g.strokeStyle = "#f3e9a6"; g.lineWidth = 2; g.setLineDash([14, 12]); g.beginPath(); g.moveTo(0, Z(-2)); g.lineTo(W, Z(-2)); g.stroke(); g.setLineDash([]);   // 도로
   g.fillStyle = "#f4efe2"; for (let x = -10; x <= 10; x += 0.3) g.fillRect(X(x) - 3, Z(3.4) - 3, 6, 6); g.strokeStyle = "#f4efe2"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, Z(3.4)); g.lineTo(W, Z(3.4)); g.stroke();   // 울타리
-  g.fillStyle = "rgba(60,45,30,.55)"; g.fillRect(X(0) - 9, 0, 18, H); g.fillStyle = "#2a1c12"; g.fillRect(X(0) - 2, 0, 4, H);   // 단층 골짜기
-  dt.update(); return dt;
+  g.fillStyle = R ? PCTX.createPattern(TIMG.soil, "repeat") : "rgba(60,45,30,.55)"; g.fillRect(X(0) - (R ? 13 : 9), 0, R ? 26 : 18, H); g.fillStyle = "#2a1c12"; g.fillRect(X(0) - 2, 0, 4, H);   // 단층 골짜기
+  dt.update(); }; SF.paint(); return dt;
 }
+onTex.push(() => { if (SF.paint && typeof tabK !== "undefined" && tabK === "tra" && VAR.tra === "saf") { SF.paint(); SF.paintW && SF.paintW(); } });
 function wallTex() {
-  const dt = new B.DynamicTexture("wT", { width: 64, height: 256 }, scene, true), g = dt.getContext(); const L = [[0, "#6b5a3c"], [14, "#b39a6c"], [70, "#9a8460"], [130, "#8a7a66"], [190, "#6f6a66"], [256, "#5a5a5e"]];
-  for (let i = 0; i < L.length - 1; i++) { g.fillStyle = L[i][1]; g.fillRect(0, L[i][0], 64, L[i + 1][0] - L[i][0]); } dt.update(); return dt;
+  const dt = new B.DynamicTexture("wT", { width: 256, height: 256 }, scene, true), g = dt.getContext(); const L = [[0, "#6b5a3c"], [14, "#b39a6c"], [70, "#9a8460"], [130, "#8a7a66"], [190, "#6f6a66"], [256, "#5a5a5e"]];
+  SF.paintW = () => { for (let i = 0; i < L.length - 1; i++) { g.fillStyle = L[i][1]; g.fillRect(0, L[i][0], 256, L[i + 1][0] - L[i][0]); }
+    if (REAL() && TIMG.granite && TIMG.soil && TIMG.sand) { for (const [y0, y1, k] of [[0, 16, "soil"], [16, 96, "sand"], [96, 256, "granite"]]) { const pt = PCTX.createPattern(TIMG[k], "repeat"); pt.setTransform(new DOMMatrix().scale(0.5)); g.fillStyle = pt; g.fillRect(0, y0, 256, y1 - y0); } g.fillStyle = "rgba(0,0,0,.3)"; g.fillRect(0, 15, 256, 2); g.fillRect(0, 95, 256, 2); const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.35)"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }
+    dt.update(); }; SF.paintW(); dt.wrapU = 1; return dt;
 }
 function buildSAF() {
   SF.years = 0; const nx = 40, nz = 40, xsL = [], xsR = [];
@@ -33,7 +38,7 @@ function buildSAF() {
     const wn = 2 * (nx + 1) + 4, wp = new Float32Array(wn * 2 * 3), wuv = new Float32Array(wn * 2 * 2), wi = [];
     const strip = (o, n) => { for (let i = 0; i < n - 1; i++) { const a = (o + i) * 2; wi.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } };
     strip(0, nx + 1); strip(nx + 1, nx + 1); strip(2 * nx + 2, 2); strip(2 * nx + 4, 2);
-    for (let i = 0; i < wn; i++) { wuv[i * 4] = i / 8; wuv[i * 4 + 1] = 1; wuv[i * 4 + 2] = i / 8; wuv[i * 4 + 3] = 0; }
+    for (let i = 0; i < wn; i++) { wuv[i * 4] = i / 16; wuv[i * 4 + 1] = 1; wuv[i * 4 + 2] = i / 16; wuv[i * 4 + 3] = 0; }
     const w = new B.Mesh("sfWall" + hi, scene), wd = new B.VertexData(); wd.positions = wp; wd.indices = wi; wd.uvs = wuv; wd.normals = new Float32Array(wn * 6); wd.applyToMesh(w, true);
     w.metadata = { info: "<b>지각의 단면</b> — 변환 단층은 지각을 수직으로 자른다. 깊이 약 15 km까지는 두 땅이 맞물려 붙어 있다가 지진 때 한 번에 미끄러진다. 그래서 <b>천발 지진</b>만 일어난다." };
     return { xs, pos, nor, idx, m, wp, w, hi };
