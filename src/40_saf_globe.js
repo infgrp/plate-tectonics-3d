@@ -95,7 +95,7 @@ function plateVel(p) {   // 화살표 자리에서의 속도: [동쪽, 북쪽] m
   return [-Math.sin(lo) * v[0] + Math.cos(lo) * v[1], -Math.sin(la) * Math.cos(lo) * v[0] - Math.sin(la) * Math.sin(lo) * v[1] + Math.cos(la) * v[2]];
 }
 const PLACES = [["대서양 중앙 해령", 30, -42, "div", "ridge", "발산형"], ["아이슬란드", 65, -18, "div", "ridge", "발산형"], ["동아프리카 열곡대", -3, 36, "div", "rift", "발산형"], ["페루–칠레 해구 · 안데스", -22, -70, "conv", "oc", "수렴형"],
-  ["일본 해구", 38, 143.5, "conv", "oc", "수렴형"], ["마리아나 해구", 13, 146.5, "conv", "oo", "수렴형"], ["히말라야", 29, 84, "conv", "cc", "수렴형"], ["산안드레아스 단층", 36, -120.5, "tra", "saf", "보존형"]];
+  ["일본 해구", 38, 143.5, "conv", "oc", "수렴형"], ["마리아나 해구", 13, 146.5, "conv", "oo", "수렴형"], ["히말라야", 29, 84, "conv", "cc", "수렴형"], ["산안드레아스 단층", 36, -120.5, "tra", "saf", "보존형"], ["하와이 (열점)", 19.6, -155.5, "force", "hot", "판 내부"]];
 function goPlace(i) { const p = PLACES[i]; VAR[p[3]] = p[4]; openTab(p[3]); }
 function glPaint() {
   if (!GL.dt || !GL.img) return; const g = GL.dt.getContext(), W = 4096, H = 2048, X = (lon) => ((lon + 180) / 360) * W, Y = (lat) => ((90 - lat) / 180) * H, d = GL.data;
@@ -124,7 +124,7 @@ function buildGlobe() {
     const sh = B.MeshBuilder.CreateCylinder("gs", { height: L, diameter: 0.09 }, scene), hd = B.MeshBuilder.CreateCylinder("gh", { height: 0.3, diameterTop: 0, diameterBottom: 0.28 }, scene); sh.position.y = L / 2; hd.position.y = L + 0.13;
     const a = B.Mesh.MergeMeshes([sh, hd], true); a.material = am; a.position = o; a.rotationQuaternion = upTo(dir, new B.Quaternion()); a.metadata = { info: `<b>${p[0]}</b> — 화살표 자리에서 1년에 약 <b>${(sp / 10).toFixed(1)} cm</b>씩 움직인다(지구 전체의 판이 평균적으로 돌지 않는다고 본 기준, NNR-MORVEL56 모형).` }; GL.arrows.push(a);
     const tp = ll(p[4], p[5], R * 1.03); tag(`${p[0]} <small>${(sp / 10).toFixed(1)} cm/년</small>`, () => (GL.show.mov && !hid(tp) ? tp : null), "plate"); }
-  PLACES.forEach((p, i) => { const q = ll(p[1], p[2], R * 1.015), t = tag(`${p[0]}`, () => (hid(q) ? null : q), "place " + p[3]); t.el.onclick = () => goPlace(i); t.el.title = p[5] + " 경계 탭으로"; });
+  PLACES.forEach((p, i) => { const q = ll(p[1], p[2], R * 1.015), t = tag(`${p[0]}`, () => (hid(q) ? null : q), "place " + p[3]); t.el.onclick = () => goPlace(i); t.el.title = p[3] === "force" ? "열점 탭으로" : p[5] + " 경계 탭으로"; });
 }
 function updGlobe(t, dt) { CLK += dt; if (TL.playing && !camTw) camera.alpha -= dt * 0.07 * TL.speed; for (const a of GL.arrows) a.setEnabled(GL.show.mov); }
 const ST_GLOBE = [

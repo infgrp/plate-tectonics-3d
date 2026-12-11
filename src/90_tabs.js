@@ -36,7 +36,7 @@ const TABS = {
       ${VAR.div === "ridge" ? `<section class="card"><h3>해령에서 멀어질수록 깊어진다</h3><canvas id="graph" class="gr" width="560" height="330"></canvas><p style="font-size:12.5px">해양저는 식으면서 가라앉는다. 수심 ≈ 2.6 + 0.37·√(나이) km. 빠르게 벌어지는 해령일수록 같은 거리에서 더 젊고 얕아 해령이 넓고 완만하다.</p></section>` : ""}
       ${stagesCard()}
       <section class="card"><h3>발산형 경계의 특징</h3><ul><li>지각이 <b>새로 만들어진다</b>.</li><li>지형: 바다에서는 <b>해령</b>, 대륙에서는 <b>열곡대</b>.</li><li><b>천발 지진</b>과 <b>화산 활동</b>이 활발하다.</li>
-      <li>판을 움직이는 힘: 솟아오른 해령에서 판이 미끄러져 내려가며 <b>밀어내는 힘</b>, 해구에서 가라앉는 판이 <b>잡아당기는 힘</b>, 그리고 <b>맨틀 대류</b>가 함께 작용한다.</li>
+      <li>판을 움직이는 힘: 솟아오른 해령에서 판이 미끄러져 내려가며 <b>밀어내는 힘</b>, 해구에서 가라앉는 판이 <b>잡아당기는 힘</b>, 그리고 <b>맨틀 대류</b>가 함께 작용한다(⑤ 탭).</li>
       <li>아이슬란드는 대서양 중앙 해령이 해수면 위로 드러난 곳이다.</li></ul></section>${CMP}${selCard}`,
     bind: () => { bindVar("div"); bindRate("ridge"); if (VAR.div === "ridge") bindMode(); } },
   conv: { name: "③ 수렴형 경계", unit: "s", dur: 40, loop: true, get stages() { return CONV[VAR.conv].st; }, get cam() { return CONV[VAR.conv].cam[0]; },
@@ -52,7 +52,7 @@ const TABS = {
       <section class="card"><h3>세 가지 수렴형 경계</h3><table class="cmp" id="ctab"><tr><th></th><th>해양–대륙</th><th>해양–해양</th><th>대륙–대륙</th></tr>
         <tr><td>일어나는 일</td><td>해양판 섭입</td><td>더 무거운 해양판 섭입</td><td>충돌</td></tr><tr><td>지형</td><td>해구, 습곡 산맥</td><td>해구, 호상 열도</td><td>습곡 산맥, 고원</td></tr>
         <tr><td>지진</td><td>천발~심발</td><td>천발~심발</td><td>천발~중발</td></tr><tr><td>화산 활동</td><td>활발</td><td>활발</td><td>거의 없음</td></tr><tr><td>예</td><td>안데스산맥</td><td>마리아나 제도</td><td>히말라야산맥</td></tr></table>
-        <ul><li>섭입대에서는 지각이 <b>소멸</b>한다. 해령에서 만들어진 만큼 해구에서 사라지므로 지구의 크기는 그대로이다.</li><li>가라앉는 판이 뒤따르는 판을 <b>잡아당기는 힘</b>이 판을 움직이는 가장 큰 힘으로 알려져 있다.</li></ul></section>${CMP}${selCard}`,
+        <ul><li>섭입대에서는 지각이 <b>소멸</b>한다. 해령에서 만들어진 만큼 해구에서 사라지므로 지구의 크기는 그대로이다.</li><li>가라앉는 판이 뒤따르는 판을 <b>잡아당기는 힘</b>이 판을 움직이는 가장 큰 힘으로 알려져 있다(⑤ 탭).</li></ul></section>${CMP}${selCard}`,
     bind: () => { bindVar("conv"); bindRate(VAR.conv); } },
   tra: { name: "④ 보존형 경계", unit: "s", get dur() { return VAR.tra === "saf" ? 48 : 44; }, loop: true, noGlow: true, get stages() { return TRAV[VAR.tra].st; }, get cam() { return TRAV[VAR.tra].cam[0]; },
     build: () => (VAR.tra === "ridge" ? (buildRidge("tra", 3.2), (BLK.sea.material.alpha = 0.22)) : buildSAF()), update: (t, dt) => (VAR.tra === "ridge" ? updRidge(t, dt) : updSAF(t, dt)),
@@ -68,5 +68,22 @@ const TABS = {
       <section class="card"><h3>보존형 경계의 특징</h3><ul><li>지각이 <b>생성되지도 소멸하지도 않는다</b>.</li><li>지형: <b>변환 단층</b>. 대부분 해령과 해령 사이의 해저에 있다.</li><li><b>천발 지진</b>이 자주 일어난다. <b>화산 활동은 거의 없다</b>.</li>
       <li>산안드레아스 단층은 태평양판과 북아메리카판의 경계로, 길이 약 1300 km이다. 1906년 샌프란시스코 지진 때 최대 약 6 m 어긋났다.</li></ul></section>${CMP}${selCard}`,
     bind: () => { bindVar("tra"); bindRate(VAR.tra === "ridge" ? "tra" : "saf"); if (VAR.tra === "ridge") bindMode(); } },
+  force: { name: "⑤ 판을 움직이는 힘과 열점", unit: "s", dur: 40, loop: true, get noGlow() { return VAR.force !== "hot"; }, get stages() { return VAR.force === "hot" ? ST_HOT : ST_FORCE; }, get cam() { return (VAR.force === "hot" ? CAM_HOT : CAM_FORCE)[0]; },
+    build: () => (VAR.force === "hot" ? buildHot() : buildForce()), update: (t, dt) => (VAR.force === "hot" ? updHot(t, dt) : updForce(t, dt)),
+    onStage: (i) => { camTo(...(VAR.force === "hot" ? CAM_HOT : CAM_FORCE)[i]); if (VAR.force !== "hot") { Object.assign(FC.on, FC_STAGE[i]); fcSync(); } },
+    meter: () => ["흐른 시간", `${SIM.toFixed(1)}백만 년`], graph: () => (VAR.force === "hot" ? hotGraph() : forceGraph()),
+    panel: () => `<section class="card"><h2>판을 움직이는 힘과 열점</h2>${varCard("force", [["force", "판을 움직이는 힘"], ["hot", "열점 (하와이)"]])}
+      ${VAR.force === "hot" ? `<p>하와이는 판의 경계가 아니라 <b>판 내부</b>에 있는 화산이다. 제자리에 있는 <b>플룸</b> 위를 태평양판이 지나가며 화산섬이 줄지어 만들어진다. 가로 1칸은 약 50 km이고 깊이는 줄여 그렸다.</p>${lg([[COL.lm, "암석권(판)"], ["#ffd65a", "플룸"], ["#4b4340", "화산체"], [COL.mag, "마그마"]])}`
+        : `<p>해령에서 해구까지 이어진 <b>하나의 해양판</b>을 자른 단면이다. 판을 움직이는 세 가지 힘을 화살표로 나누어 그렸다. 화살표의 굵기는 힘의 크기 순서만 나타낸다.</p>
+        <div class="opts"><span class="lab">힘 켜고 끄기</span><button type="button" data-fc="push">① 해령에서 밀어내는 힘</button><button type="button" data-fc="pull">② 섭입하는 판이 잡아당기는 힘</button><button type="button" data-fc="conv">③ 맨틀 대류</button></div>
+        ${lg([["#ffa53a", "밀어내는 힘"], ["#5fd2ff", "잡아당기는 힘"], ["#ffe89a", "맨틀 대류"], ["rgb(168,107,56)", "젊고 뜨거운 판"], ["rgb(69,92,107)", "오래되고 차가운 판"]])}`}</section>
+      ${VAR.force === "hot" ? rateCard("hot", 4, 12, 0.2, [["태평양판 약 8.6", 8.6]], "판이 움직이는 빠르기") : rateCard("force", 2, 12, 0.5, null)}
+      ${VAR.force === "hot" ? `<section class="card"><h3>섬의 나이와 거리로 판의 속도 구하기</h3><canvas id="graph" class="gr" width="560" height="340"></canvas><p style="font-size:12.5px">노란 점은 하와이 열도의 실제 섬(나이와 거리는 어림값)이고, 하늘색 직선은 위에서 고른 빠르기이다. 직선이 점들을 지나도록 빠르기를 맞춰 보자. 기울기 = 거리 ÷ 나이 = 판의 속도.</p></section>
+        <section class="card"><h3>꺾인 해산열 (위에서 본 개략도)</h3><canvas id="graph2" class="gr" width="560" height="290"></canvas><p style="font-size:12.5px">하와이 해산열은 북서쪽으로 뻗다가 약 4700만 년 전의 자리에서 북쪽으로 꺾여 <b>엠퍼러 해산열</b>로 이어진다. 그 무렵 태평양판의 이동 방향이 바뀌었기 때문으로 설명한다(열점 자체도 움직였다는 연구가 있다).</p></section>`
+        : `<section class="card"><h3>섭입대가 긴 판이 빠르다</h3><canvas id="graph" class="gr" width="560" height="340"></canvas><p style="font-size:12.5px">판마다 둘레 가운데 섭입대가 차지하는 비율과 판의 속도를 그렸다. 섭입대가 긴 판(하늘색)은 빠르고, 거의 없는 판(주황)은 느리다. 잡아당기는 힘이 가장 크다는 근거이다. Forsyth와 Uyeda(1975)가 보인 경향을 나타낸 <b>어림값</b>이다.</p></section>`}
+      ${stagesCard()}
+      ${VAR.force === "hot" ? `<section class="card"><h3>열점의 특징</h3><ul><li>판의 경계가 아니라 <b>판 내부</b>의 화산 활동이다.</li><li>플룸은 거의 제자리에 있으므로 화산섬의 줄은 <b>판이 움직인 자취</b>이다.</li><li>열점에서 멀수록 섬이 <b>오래되고 낮다</b>.</li><li>하와이 말고도 옐로스톤(대륙 내부), 아이슬란드(해령과 겹친 열점) 등이 있다.</li></ul></section>`
+        : `<section class="card"><h3>세 가지 힘</h3><table class="cmp"><tr><th>힘</th><th>생기는 곳</th><th>원인</th></tr><tr><td>해령에서 밀어내는 힘</td><td>해령</td><td>높은 해령에서 판이 중력으로 미끄러져 내려감</td></tr><tr><td>섭입하는 판이 잡아당기는 힘</td><td>해구·섭입대</td><td>식어서 밀도가 커진 판이 가라앉음 (<b>가장 큼</b>)</td></tr><tr><td>맨틀 대류</td><td>판의 밑면</td><td>연약권의 흐름이 판을 끎</td></tr></table></section>`}${selCard}`,
+    bind: () => { bindVar("force"); bindRate(VAR.force === "hot" ? "hot" : "force"); if (VAR.force !== "hot") { fcSync(); $("panel").querySelectorAll("[data-fc]").forEach((b) => (b.onclick = () => { FC.on[b.dataset.fc] = !FC.on[b.dataset.fc]; fcSync(); })); } } },
 };
 { const h = location.hash.slice(1), v = QS.get("v"); if (v && VAR[h] !== undefined) VAR[h] = v; }

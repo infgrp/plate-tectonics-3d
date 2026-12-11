@@ -16,9 +16,10 @@ const INFO = {
 };
 const v3 = (x, y, z = 0) => new V(x, y, z);
 const QS = new URLSearchParams(location.search);
-const VAR = { div: "ridge", conv: "oc", tra: "ridge" };          // 탭마다 고른 유형
+const VAR = { div: "ridge", conv: "oc", tra: "ridge", force: "force" };
+const HALF_ = -Math.PI / 2;          // 탭마다 고른 유형
 const SHOW = { eq: true, volc: true, magma: true };              // 표시 켜고 끄기
-const RATE = { ridge: 5, rift: 1, oc: 7, oo: 9, cc: 5, tra: 5, saf: 3.5, force: 8 };   // cm/년
+const RATE = { ridge: 5, rift: 1, oc: 7, oo: 9, cc: 5, tra: 5, saf: 3.5, force: 8, hot: 8.6 };   // cm/년
 let SIM = 0;                                                     // 쌓인 지질 시간(백만 년). 재생 중에만 흐른다
 let CLK = 0;                                                     // 실제 시간(초). 깜박임·화살표 흐름
 const BW = 20, BD = 10;                                          // 블록의 가로·앞뒤 길이
